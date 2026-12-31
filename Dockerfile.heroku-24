@@ -34,6 +34,8 @@ RUN cd /tmp && \
 			apt-get update && \
 			apt-get satisfy -y --no-install-recommends "$(paste -sd, /opt/chrome-linux64/deb.deps)" && \
 			ln -s /opt/chrome-linux64/chrome /usr/local/bin/google-chrome && \
+			ln -s /opt/chrome-linux64/chrome /usr/bin/google-chrome && \
+			ln -s /opt/chrome-linux64/chrome /usr/bin/google-chrome-stable && \
 			ln -s /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
 
 # We also need to make chrome trust our CA cert
