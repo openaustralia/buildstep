@@ -9,6 +9,10 @@ on:
         options:
           - heroku-24
         required: true
+      digest:
+        description: Digest of the release candidate you tried (sha256:...)
+        type: string
+        required: true
 
 concurrency: promote
 
@@ -29,4 +33,5 @@ jobs:
       - name: Promote the release candidate
         env:
           PLATFORM: ${{ inputs.platform }}
-        run: script/promote "$GITHUB_REPOSITORY" "$PLATFORM"
+          DIGEST: ${{ inputs.digest }}
+        run: script/promote "$GITHUB_REPOSITORY" "$PLATFORM" "$DIGEST"

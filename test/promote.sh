@@ -26,19 +26,29 @@ publish "$image:heroku-24" old
 publish "$image:heroku-24-rc" new
 old=$(digest "$image:heroku-24")
 new=$(digest "$image:heroku-24-rc")
-script/promote "$image" heroku-24
+script/promote "$image" heroku-24 "$new"
 check "the live tag is now the release candidate" "$new" "$(digest "$image:heroku-24")"
 check "the promoted image has a dated tag" "$new" "$(digest "$image:$(tagged replace heroku-24)")"
 check "the replaced image is kept" "$old" "$(digest "$image:$(tagged replace heroku-24-replaced)")"
 
 image=$host/first
 publish "$image:heroku-26-rc" first
-script/promote "$image" heroku-26
+script/promote "$image" heroku-26 "$(digest "$image:heroku-26-rc")"
 check "a platform with no live tag yet can be promoted" "$(digest "$image:heroku-26-rc")" "$(digest "$image:heroku-26")"
 
 image=$host/missing
 publish "$image:heroku-24" live
 live=$(digest "$image:heroku-24")
-if script/promote "$image" heroku-24; then echo "FAIL: promoting without a release candidate succeeded"; exit 1; fi
+if script/promote "$image" heroku-24 "$live"; then echo "FAIL: promoting without a release candidate succeeded"; exit 1; fi
 check "with no release candidate the live tag is left alone" "$live" "$(digest "$image:heroku-24")"
 check "with no release candidate no other tags are added" '{"name":"missing","tags":["heroku-24"]}' "$(tags missing)"
+
+image=$host/moved
+publish "$image:heroku-24" live
+publish "$image:heroku-24-rc" tried
+tried=$(digest "$image:heroku-24-rc")
+publish "$image:heroku-24-rc" untried
+live=$(digest "$image:heroku-24")
+if script/promote "$image" heroku-24 "$tried"; then echo "FAIL: promoting a release candidate that has since changed succeeded"; exit 1; fi
+check "a release candidate that changed since it was tried is not promoted" "$live" "$(digest "$image:heroku-24")"
+check "a refused promotion adds no tags" 2 "$(tags moved | grep -oE '"heroku-24[^"]*"' | wc -l | tr -d ' ')"
