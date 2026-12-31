@@ -1,0 +1,51 @@
+GIT
+  remote: https://github.com/openaustralia/scraperwiki-ruby.git
+  revision: fc50176812505e463077d5c673d504a6a234aa78
+  branch: morph_defaults
+  specs:
+    scraperwiki (3.0.1)
+      httpclient
+      sqlite_magic
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    base64 (0.3.0)
+    httpclient (2.11.0)
+      mutex_m
+    logger (1.7.0)
+    mutex_m (0.3.0)
+    rubyzip (3.10.2)
+    selenium-webdriver (4.55.0)
+      base64 (~> 0.2)
+      logger (~> 1.4)
+      rubyzip (>= 1.2.2, < 4.0)
+      websocket (~> 1.0)
+    sqlite3 (1.7.3-aarch64-linux)
+    sqlite3 (1.7.3-arm-linux)
+    sqlite3 (1.7.3-arm64-darwin)
+    sqlite3 (1.7.3-x86-linux)
+    sqlite3 (1.7.3-x86_64-darwin)
+    sqlite3 (1.7.3-x86_64-linux)
+    sqlite_magic (0.0.6)
+      sqlite3
+    websocket (1.2.11)
+
+PLATFORMS
+  aarch64-linux
+  arm-linux
+  arm64-darwin
+  x86-linux
+  x86_64-darwin
+  x86_64-linux
+
+DEPENDENCIES
+  scraperwiki!
+  selenium-webdriver
+  sqlite3 (~> 1.7)
+
+RUBY VERSION
+   ruby 3.3.9p170
+
+BUNDLED WITH
+   2.5.22

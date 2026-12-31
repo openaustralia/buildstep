@@ -21,21 +21,20 @@ RUN apt-get update && apt-get install -y time libblas-dev liblapack-dev gfortran
 # PhantomJS has been deprecated
 # RUN apt-get install -y phantomjs
 
-# Version of chromedriver needs to match up with the version of chrome installed
-# As of May 21 2025, Google Chrome version 136.0.7103.113-1 is installed
-
-# Install chromedriver
-RUN wget https://storage.googleapis.com/chrome-for-testing-public/136.0.7103.94/linux64/chromedriver-linux64.zip && \
-			unzip chromedriver-linux64.zip && \
-			rm chromedriver-linux64.zip && \
-			mv chromedriver-linux64/chromedriver /usr/local/bin && \
-			chmod ugo+x /usr/local/bin/chromedriver
-
-# Install chrome
-RUN curl -sS -o - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - && \
-			echo "deb http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list && \
+# Chrome and chromedriver come from the same Chrome for Testing release, so they
+# always match. Update the version here:
+# https://googlechromelabs.github.io/chrome-for-testing/
+ENV CHROME_VERSION=159.0.8154.112
+RUN cd /tmp && \
+			for name in chrome chromedriver; do \
+				curl -fsSLO "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/${name}-linux64.zip" && \
+				unzip -q "${name}-linux64.zip" -d /opt && \
+				rm "${name}-linux64.zip" || exit 1; \
+			done && \
 			apt-get update && \
-			apt-get -y install google-chrome-stable
+			apt-get satisfy -y --no-install-recommends "$(paste -sd, /opt/chrome-linux64/deb.deps)" && \
+			ln -s /opt/chrome-linux64/chrome /usr/local/bin/google-chrome && \
+			ln -s /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
 
 # We also need to make chrome trust our CA cert
 RUN apt-get -y install libnss3-tools && \
