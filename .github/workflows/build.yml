@@ -74,4 +74,7 @@ jobs:
         env:
           # the default builder loads images locally, which the test needs
           BUILDX_BUILDER: default
-        run: test/smoke.sh ghcr.io/openaustralia/buildstep:${{ steps.meta.outputs.version }} ruby
+        run: |
+          for language in ruby python; do
+            test/smoke.sh ghcr.io/openaustralia/buildstep:${{ steps.meta.outputs.version }} "$language"
+          done
