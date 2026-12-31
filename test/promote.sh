@@ -52,3 +52,25 @@ live=$(digest "$image:heroku-24")
 if script/promote "$image" heroku-24 "$tried"; then echo "FAIL: promoting a release candidate that has since changed succeeded"; exit 1; fi
 check "a release candidate that changed since it was tried is not promoted" "$live" "$(digest "$image:heroku-24")"
 check "a refused promotion adds no tags" 2 "$(tags moved | grep -oE '"heroku-24[^"]*"' | wc -l | tr -d ' ')"
+
+image=$host/unsaved
+publish "$image:heroku-24" live
+publish "$image:heroku-24-rc" new
+live=$(digest "$image:heroku-24")
+new=$(digest "$image:heroku-24-rc")
+
+promote_failing_on() ( # <docker arguments to fail, as a glob>
+  export FAIL_ON=$1
+  docker() {
+    if [[ $* == $FAIL_ON ]]; then echo "forced failure: docker $*" >&2; return 1; fi
+    command docker "$@"
+  }
+  export -f docker
+  script/promote "$image" heroku-24 "$new"
+)
+
+if promote_failing_on "* inspect $image:heroku-24"; then echo "FAIL: promoting when the live tag can't be read succeeded"; exit 1; fi
+check "an unreadable live tag is left alone" "$live" "$(digest "$image:heroku-24")"
+if promote_failing_on "* create *:heroku-24-replaced-*"; then echo "FAIL: promoting when the live image can't be kept succeeded"; exit 1; fi
+check "a live image that can't be kept is left alone" "$live" "$(digest "$image:heroku-24")"
+check "a promotion that fails part way adds no tags" 2 "$(tags unsaved | grep -oE '"heroku-24[^"]*"' | wc -l | tr -d ' ')"
