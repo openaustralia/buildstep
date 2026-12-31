@@ -51,4 +51,4 @@ jobs:
           push: true
           file: Dockerfile.heroku-24
           tags: |
-            ${{ github.repository }}:heroku-24
+            ${{ github.repository }}:heroku-24-rc

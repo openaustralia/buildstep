@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Makes a platform's release candidate the live image: script/promote <image> <platform>
+# The image it replaces stays available as <platform>-replaced-<time>.
+set -euo pipefail
+image=$1
+platform=$2
+stamp=$(date -u +%Y%m%d-%H%M%S)
+
+docker buildx imagetools inspect "$image:$platform-rc" >/dev/null
+
+# Only a definite "not found" means there is nothing to keep. Any other error stops here.
+if error=$(docker buildx imagetools inspect "$image:$platform" 2>&1 >/dev/null); then
+  docker buildx imagetools create --prefer-index=false --tag "$image:$platform-replaced-$stamp" "$image:$platform"
+elif [[ $error != *"not found"* ]]; then
+  echo "$error" >&2
+  exit 1
+fi
+
+docker buildx imagetools create --prefer-index=false \
+  --tag "$image:$platform-$stamp" --tag "$image:$platform" "$image:$platform-rc"

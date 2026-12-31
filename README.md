@@ -10,9 +10,14 @@ to modify.
 
 After updating this repo:
 
-1. Push to GitHub. This will trigger an automatic build on GitHub actions (see .github/workflows) which will push the final image to Docker Hub
-2. Wait until the build is complete (See https://github.com/openaustralia/buildstep/actions)
-3. Either deploy morph.io to force latest images to be downloaded or ssh to morph.io and `docker pull openaustralia/buildstep`
+1. Merge to `main`. GitHub Actions builds the image and pushes it to Docker Hub as `openaustralia/buildstep:heroku-24-rc`. This does not change what morph.io runs.
+2. Wait until the build is complete (see https://github.com/openaustralia/buildstep/actions) and try the release candidate.
+3. Make it live: in Actions, run the `promote` workflow from `main`. It points `heroku-24` at the release candidate, adds a dated tag, and keeps the image it replaced as `heroku-24-replaced-<time>`.
+4. Either deploy morph.io to force latest images to be downloaded or ssh to morph.io and `docker pull openaustralia/buildstep:heroku-24`
+
+To roll back, point the live tag at the replaced image:
+
+    docker buildx imagetools create --prefer-index=false -t openaustralia/buildstep:heroku-24 openaustralia/buildstep:heroku-24-replaced-<time>
 
 ## Updating the mitmproxy CA certificate
 
