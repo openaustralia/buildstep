@@ -8,6 +8,7 @@ on:
         type: choice
         options:
           - heroku-24
+          - heroku-26
         required: true
       digest:
         description: Digest of the release candidate you tried (sha256:...)

@@ -1,0 +1,40 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "f302ad03003ed58d39697f023787ac09",
+    "packages": [
+        {
+            "name": "openaustralia/scraperwiki",
+            "version": "dev-morph_defaults",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/openaustralia/scraperwiki-php.git",
+                "reference": "317f267500dc22b37d8e36fe5d9fb0c3120edd91"
+            },
+            "require": {
+                "ext-pdo_sqlite": "*"
+            },
+            "type": "library",
+            "time": "2014-06-23T01:47:45+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "openaustralia/scraperwiki": 20
+    },
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "ext-sqlite3": "*",
+        "ext-pdo_sqlite": "*",
+        "ext-gd": "*",
+        "ext-mbstring": "*"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}
