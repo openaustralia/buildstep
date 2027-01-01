@@ -72,3 +72,12 @@ jobs:
           file: Dockerfile.heroku-24
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Smoke test each language
+        env:
+          # the default builder loads images locally, which the test needs
+          BUILDX_BUILDER: default
+        run: |
+          for language in ruby python chrome; do
+            test/smoke.sh ghcr.io/openaustralia/buildstep:${{ steps.meta.outputs.version }} "$language"
+          done
