@@ -1,13 +1,35 @@
-FROM gliderlabs/herokuish:v0.11.30-24
+# syntax=docker/dockerfile:1
+# Builds both platforms: docker build --build-arg STACK_VERSION=26 .
+ARG STACK_VERSION=24
+ARG HEROKUISH_VERSION=0.11.30
+
+FROM gliderlabs/herokuish:v${HEROKUISH_VERSION}-24 AS platform-24
+
+# herokuish publishes no heroku-26 image yet (gliderlabs/herokuish#1892), so
+# this stage repeats the steps of its Dockerfile on the heroku-26 base.
+# Use their image once there is one.
+FROM heroku/heroku:26-build AS platform-26
+USER root
+ENV STACK=heroku-26 DEBIAN_FRONTEND=noninteractive BASH_BIN=/usr/bin/bash
+COPY --from=platform-24 /bin/herokuish /bin/herokuish
+# daemontools provides setuidgid
+RUN apt-get update && \
+			apt-get -y install --no-install-recommends daemontools rng-tools5 && \
+			herokuish buildpack install && \
+			ln -s /bin/herokuish /build && \
+			ln -s /bin/herokuish /start && \
+			ln -s /bin/herokuish /exec && \
+			cd /tmp/buildpacks && \
+			rm -rf */.git */.github */changelogs */spec */builds */test */tmp
+# The user herokuish runs scrapers as
+RUN addgroup --quiet --gid 32767 herokuishuser && \
+			adduser --quiet --uid 32767 --gid 32767 --shell /bin/bash --disabled-password \
+				--no-create-home --home /app --gecos '' --allow-bad-names herokuishuser
+
+FROM platform-${STACK_VERSION}
 
 # Add perl buildpack for morph
 RUN /bin/herokuish buildpack install https://github.com/miyagawa/heroku-buildpack-perl.git 1f7fafa95a00ee39df9d5a035c6a253d1d79fe56
-
-# Add certificate authority used by mitmproxy
-# Also needs to be identical to the cert at mitmproxy/mitmproxy-ca-cert.pem in
-# https://github.com/openaustralia/morph
-ADD mitmproxy-ca-cert.pem /usr/local/share/ca-certificates/mitmproxy-ca-cert.crt
-RUN update-ca-certificates
 
 # Add prerun script which will disable output buffering for ruby
 ADD prerun.rb /usr/local/lib/prerun.rb
@@ -37,15 +59,3 @@ RUN cd /tmp && \
 			ln -s /opt/chrome-linux64/chrome /usr/bin/google-chrome && \
 			ln -s /opt/chrome-linux64/chrome /usr/bin/google-chrome-stable && \
 			ln -s /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
-
-# We also need to make chrome trust our CA cert
-RUN apt-get -y install libnss3-tools && \
-			mkdir -p /app/.pki/nssdb && \
-			certutil -d sql:/app/.pki/nssdb -N --empty-password && \
-			certutil -d sql:/app/.pki/nssdb -A -t "C,," -n "mitmproxy ca cert" -i /usr/local/share/ca-certificates/mitmproxy-ca-cert.crt
-
-# Make python pip use the new ca certificate. Wouldn't it be great if it used
-# the system ca certificates by default? Well, it doesn't.
-# Setting the PIP_CERT environment variable didn't work but this does
-# TODO Remove this once compiles don't send traffic to mitmproxy
-ADD pip.conf /etc/pip.conf
